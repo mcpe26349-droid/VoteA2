@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vote Khối K51 PTT</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 100%);
+      color: #333;
+      padding-bottom: 48px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 4px 14px rgba(255, 105, 180, 0.16);
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ff007f, #ff8c00, #9400d3, #ff007f);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbow 4s linear infinite;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-group a {
+      text-decoration: none;
+      color: #d63384;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-vip-nav {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(45deg, #ff9900, #ff007f);
+      cursor: pointer;
+    }
+
+    .card {
+      width: 94%;
+      max-width: 680px;
+      margin: 22px auto 0;
+      padding: 22px 16px;
+      background: #fff;
+      border-radius: 22px;
+      border: 2px solid #ffc0cb;
+      box-shadow: 0 10px 28px rgba(255, 105, 180, 0.18);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, #ff1493, #9400d3, #00bfff, #ff1493);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbow 4s ease infinite;
+    }
+
+    .desc {
+      font-size: 13.5px;
+      color: #666;
+      margin-bottom: 14px;
+    }
+
+    .btn-vip-main {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(45deg, #ff8c00, #ff007f, #9400d3);
+      background-size: 200% 200%;
+      animation: rainbow 3s ease infinite;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .banner {
+      background: #fff0f5;
+      border: 1px dashed #ff69b4;
+      color: #d63384;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    @media (min-width: 520px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .class-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: 14px;
+      background: #fff9fb;
+      border: 1.5px solid #ffd1dc;
+    }
+
+    .btn-vote {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(45deg, #ff416c, #ff4b2b);
+      cursor: pointer;
+    }
+
+    .btn-vote:disabled {
+      background: #d5d5d5;
+      color: #777;
+      cursor: not-allowed;
+    }
+
+    .btn-vote.picked {
+      background: linear-gradient(45deg, #00b09b, #96c93d);
+      color: #fff;
+    }
+
+    .score {
+      min-width: 36px;
+      padding: 6px 7px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1.5px solid #ff69b4;
+      color: #d63384;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .board {
+      border-top: 2px dashed #ffc0cb;
+      padding-top: 20px;
+      text-align: left;
+    }
+
+    .board-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .board-head h2 {
+      font-size: 18px;
+      color: #d63384;
+    }
+
+    .btn-refresh {
+      border: 1px solid #ff69b4;
+      border-radius: 10px;
+      padding: 6px 11px;
+      background: #fff0f5;
+      color: #d63384;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      background: #fff5f8;
+      border: 1px solid #ffe0eb;
+    }
+
+    .rank-row.top1 {
+      background: linear-gradient(90deg, #fff8dc, #fff0f5);
+      border-color: #ffd700;
+    }
+
+    .rank-pos {
+      width: 28px;
+      font-weight: 800;
+      color: #d63384;
+    }
+
+    .rank-cls {
+      width: 56px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .bar-bg {
+      flex: 1;
+      height: 9px;
+      border-radius: 99px;
+      background: #ffe4ec;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff416c, #ff8c00);
+    }
+
+    .rank-val {
+      min-width: 58px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      color: #e60073;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      padding: 20px 18px;
+      border-radius: 20px;
+      background: #fff;
+      border: 2px solid #ff69b4;
+      text-align: left;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-top h3 {
+      font-size: 18px;
+      color: #d63384;
+    }
+
+    .btn-close {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 50%;
+      background: #fff0f5;
+      color: #d63384;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid #ffc0cb;
+      background: #fff9fb;
+      font-size: 14.5px;
+    }
+
+    .btn-confirm {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(45deg, #ff416c, #ff8c00);
+      cursor: pointer;
+    }
+
+    .btn-confirm:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .msg {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .msg.err {
+      display: block;
+      background: #ffe6eb;
+      border: 1px solid #ff4d6d;
+      color: #b50028;
+    }
+
+    .msg.ok {
+      display: block;
+      background: #e6fff2;
+      border: 1px solid #00b09b;
+      color: #006b54;
+    }
+
+    @keyframes rainbow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">K51 PTT</div>
+    <div class="nav-group">
+      <a href="#vote-section">Bình chọn</a>
+      <a href="#top-section">Bảng Top</a>
+      <button type="button" class="btn-vip-nav" id="openVipNav">💎 Mua Vip</button>
+    </div>
+  </header>
+
+  <main class="card" id="vote-section">
+    <h1>Vote cho khối K51 PTT</h1>
+    <p class="desc">Mỗi thiết bị chỉ được bình chọn thường 1 lần duy nhất.</p>
+    <button type="button" class="btn-vip-main" id="openVipMain">💎 Mua Vip (Nhập VIP Code)</button>
+    <div class="banner" id="banner">📢 Bạn có 1 lượt bình chọn thường duy nhất. Hãy chọn lớp bạn ủng hộ!</div>
+
+    <div class="grid" id="voteGrid"></div>
+
+    <section class="board" id="top-section">
+      <div class="board-head">
+        <h2>🏆 Bảng Xếp Hạng Top Lớp</h2>
+        <button type="button" class="btn-refresh" id="refreshBtn">🔄 Cập nhật</button>
+      </div>
+      <div id="rankList"></div>
+    </section>
+  </main>
+
+  <div class="modal-bg" id="vipModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>💎 Mua Vip</h3>
+        <button type="button" class="btn-close" id="closeVipBtn">✕</button>
+      </div>
+      <div class="field">
+        <label for="vipCode">Nhập Vip Code</label>
+        <input type="text" id="vipCode" placeholder="Nhập mã VIP Code..." />
+      </div>
+      <div class="field">
+        <label for="vipClass">Chọn lớp nhận vote</label>
+        <select id="vipClass"></select>
+      </div>
+      <button type="button" class="btn-confirm" id="confirmVipBtn">Xác nhận</button>
+      <div class="msg" id="vipMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    const DB_URL = "https://a2votene-default-rtdb.firebaseio.com";
+    const VOTES_NODE = "k51_votes";
+    const CODES_NODE = "k51_used_codes";
+    const CLASSES = ["A1", "A2", "A3", "A4", "A5", "D1", "D2", "D3", "D4", "D5", "D6", "D7"];
+    const LOCAL_VOTE_KEY = "k51_ptt_voted_class_v3";
+
+    const VIP_CODES = {
+      a2vipnhatmoithoidai: 50,
+      a2vipnhat: 50,
+      phanthuctrucgvipcode: 50,
+      "1000kvip": 50,
+      "10code": 25,
+      "999hehe": 25,
+      deltacodemvp: 25
+    };
+
+    const votes = {};
+    CLASSES.forEach((c) => (votes[c] = 0));
+
+    let myVote = null;
+    try {
+      myVote = localStorage.getItem(LOCAL_VOTE_KEY);
+    } catch (_) {}
+
+    const voteGrid = document.getElementById("voteGrid");
+    const rankList = document.getElementById("rankList");
+    const banner = document.getElementById("banner");
+    const vipModal = document.getElementById("vipModal");
+    const vipCodeEl = document.getElementById("vipCode");
+    const vipClassEl = document.getElementById("vipClass");
+    const confirmVipBtn = document.getElementById("confirmVipBtn");
+    const vipMsg = document.getElementById("vipMsg");
+
+    function buildUI() {
+      voteGrid.innerHTML = "";
+      vipClassEl.innerHTML = "";
+
+      CLASSES.forEach((cls) => {
+        const opt = document.createElement("option");
+        opt.value = cls;
+        opt.textContent = "Lớp " + cls;
+        vipClassEl.appendChild(opt);
+
+        const box = document.createElement("div");
+        box.className = "class-box";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-vote";
+        btn.id = "vote-" + cls;
+
+        if (myVote) {
+          btn.disabled = true;
+          if (myVote === cls) {
+            btn.classList.add("picked");
+            btn.textContent = "✓ Đã vote " + cls;
+          } else {
+            btn.textContent = "Vote " + cls;
+          }
+        } else {
+          btn.textContent = "Vote " + cls;
+          btn.addEventListener("click", () => sendNormalVote(cls));
+        }
+
+        const score = document.createElement("div");
+        score.className = "score";
+        score.id = "score-" + cls;
+        score.textContent = votes[cls] || 0;
+
+        box.appendChild(btn);
+        box.appendChild(score);
+        voteGrid.appendChild(box);
+      });
+
+      updateBanner();
+      renderLeaderboard();
+    }
+
+    function updateBanner() {
+      if (myVote) {
+        banner.textContent = "✅ Bạn đã bình chọn cho lớp " + myVote + ". Không thể vote thường thêm!";
+      } else {
+        banner.textContent = "📢 Bạn có 1 lượt bình chọn thường duy nhất. Hãy chọn lớp bạn ủng hộ!";
+      }
+    }
+
+    function renderLeaderboard() {
+      const list = CLASSES.map((cls) => ({ cls, count: votes[cls] || 0 })).sort((a, b) => b.count - a.count);
+      const topVal = list[0].count > 0 ? list[0].count : 1;
+
+      rankList.innerHTML = "";
+      list.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "rank-row" + (idx === 0 && item.count > 0 ? " top1" : "");
+
+        const pos = document.createElement("div");
+        pos.className = "rank-pos";
+        pos.textContent = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + (idx + 1);
+
+        const clsName = document.createElement("div");
+        clsName.className = "rank-cls";
+        clsName.textContent = "Lớp " + item.cls;
+
+        const barBg = document.createElement("div");
+        barBg.className = "bar-bg";
+
+        const barFill = document.createElement("div");
+        barFill.className = "bar-fill";
+        const pct = item.count === 0 ? 0 : Math.min(100, Math.round((item.count / topVal) * 100));
+        barFill.style.width = pct + "%";
+        barBg.appendChild(barFill);
+
+        const val = document.createElement("div");
+        val.className = "rank-val";
+        val.textContent = item.count + " phiếu";
+
+        row.appendChild(pos);
+        row.appendChild(clsName);
+        row.appendChild(barBg);
+        row.appendChild(val);
+        rankList.appendChild(row);
+      });
+    }
+
+    async function fetchVotes() {
+      try {
+        const r = await fetch(`${DB_URL}/${VOTES_NODE}.json`, { cache: "no-store" });
+        if (!r.ok) return;
+        const data = await r.json();
+        if (data && typeof data === "object") {
+          CLASSES.forEach((cls) => {
+            votes[cls] = typeof data[cls] === "number" ? data[cls] : 0;
+            const sc = document.getElementById("score-" + cls);
+            if (sc) sc.textContent = votes[cls];
+          });
+        }
+        renderLeaderboard();
+      } catch (_) {}
+    }
+
+    async function sendNormalVote(cls) {
+      if (myVote) return;
+      myVote = cls;
+      buildUI();
+      banner.textContent = "⏳ Đang gửi phiếu cho lớp " + cls + "...";
+
+      try {
+        const getR = await fetch(`${DB_URL}/${VOTES_NODE}/${cls}.json`, { cache: "no-store" });
+        const cur = await getR.json();
+        const next = (typeof cur === "number" ? cur : 0) + 1;
+
+        const putR = await fetch(`${DB_URL}/${VOTES_NODE}/${cls}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(next)
+        });
+        if (!putR.ok) throw new Error();
+
+        try {
+          localStorage.setItem(LOCAL_VOTE_KEY, cls);
+        } catch (_) {}
+        votes[cls] = next;
+        buildUI();
+        banner.textContent = "🎉 Đã cộng 1 phiếu cho lớp " + cls + "!";
+      } catch (_) {
+        myVote = null;
+        buildUI();
+        banner.textContent = "❌ Không gửi được phiếu, hãy kiểm tra mạng hoặc Rules Firebase.";
+      }
+    }
+
+    function setMsg(type, text) {
+      vipMsg.className = "msg " + type;
+      vipMsg.textContent = text;
+    }
+
+    function openModal() {
+      vipMsg.className = "msg";
+      vipMsg.textContent = "";
+      vipModal.classList.add("open");
+    }
+
+    function closeModal() {
+      vipModal.classList.remove("open");
+    }
+
+    async function submitVip() {
+      const code = vipCodeEl.value.trim().toLowerCase();
+      const cls = vipClassEl.value;
+      vipMsg.className = "msg";
+      vipMsg.textContent = "";
+
+      if (!code || !Object.prototype.hasOwnProperty.call(VIP_CODES, code)) {
+        setMsg("err", "Code không hợp lệ vui lòng mua code giá 25-50k ở trang chính thức: code.hitgub");
+        return;
+      }
+
+      const addVotes = VIP_CODES[code];
+      confirmVipBtn.disabled = true;
+      confirmVipBtn.textContent = "Đang xử lý...";
+
+      try {
+        const usedR = await fetch(`${DB_URL}/${CODES_NODE}/${encodeURIComponent(code)}.json`, { cache: "no-store" });
+        const usedVal = await usedR.json();
+        if (usedVal) {
+          setMsg("err", "Code hết hiệu lực vui lòng mua code giá 25-50k ở trang chính thức: code.github");
+          return;
+        }
+
+        const markR = await fetch(`${DB_URL}/${CODES_NODE}/${encodeURIComponent(code)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usedAt: Date.now(), cls, addVotes })
+        });
+        if (!markR.ok) throw new Error();
+
+        const getVoteR = await fetch(`${DB_URL}/${VOTES_NODE}/${cls}.json`, { cache: "no-store" });
+        const curVotes = await getVoteR.json();
+        const nextVotes = (typeof curVotes === "number" ? curVotes : 0) + addVotes;
+
+        const putVoteR = await fetch(`${DB_URL}/${VOTES_NODE}/${cls}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(nextVotes)
+        });
+        if (!putVoteR.ok) throw new Error();
+
+        votes[cls] = nextVotes;
+        vipCodeEl.value = "";
+        buildUI();
+        setMsg("ok", "🎉 Thành công! Đã cộng +" + addVotes + " vote cho lớp " + cls + ".");
+      } catch (_) {
+        setMsg("err", "❌ Lỗi kết nối database khi kích hoạt code, hãy thử lại.");
+      } finally {
+        confirmVipBtn.disabled = false;
+        confirmVipBtn.textContent = "Xác nhận";
+      }
+    }
+
+    document.getElementById("openVipNav").addEventListener("click", openModal);
+    document.getElementById("openVipMain").addEventListener("click", openModal);
+    document.getElementById("closeVipBtn").addEventListener("click", closeModal);
+    document.getElementById("refreshBtn").addEventListener("click", fetchVotes);
+    confirmVipBtn.addEventListener("click", submitVip);
+    vipModal.addEventListener("click", (e) => {
+      if (e.target === vipModal) closeModal();
+    });
+
+    buildUI();
+    fetchVotes();
+    setInterval(fetchVotes, 10000);
+  </script>
+</body>
+</html>

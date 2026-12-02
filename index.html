@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vote cho khối K51 PTT</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: linear-gradient(180deg, #ffeef4 0%, #ffdbe7 100%);
+      min-height: 100vh;
+      color: #333;
+      padding-bottom: 40px;
+    }
+    /* Thanh điều hướng trên cùng */
+    .navbar {
+      background: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(233, 30, 99, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-weight: 800; font-size: 18px; color: #e91e63; line-height: 1.1; }
+    .nav-links { display: flex; gap: 14px; font-size: 14px; font-weight: 600; color: #e91e63; }
+    .nav-links a { text-decoration: none; color: inherit; }
+    .btn-vip-nav {
+      background: linear-gradient(90deg, #ff7a00, #ff0066);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(255, 0, 102, 0.25);
+    }
+
+    /* Khung chính */
+    .container {
+      max-width: 480px;
+      margin: 20px auto;
+      padding: 0 14px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 8px 25px rgba(233, 30, 99, 0.1);
+    }
+    .title {
+      text-align: center;
+      color: #d81b60;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 13.5px;
+      color: #666;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+    .btn-vip-main {
+      width: 100%;
+      background: linear-gradient(90deg, #ff7a00, #ff0066);
+      color: #fff;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(255, 0, 102, 0.3);
+      margin-bottom: 14px;
+      transition: transform 0.1s;
+    }
+    .btn-vip-main:active { transform: scale(0.98); }
+
+    /* Trạng thái đồng bộ */
+    .sync-box {
+      border: 1.5px dashed #f48fb1;
+      background: #fff5f8;
+      color: #c2185b;
+      padding: 10px 14px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    /* Danh sách lớp */
+    .class-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .class-item {
+      border: 1.5px solid #fce4ec;
+      background: #fff9fb;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .class-item.voted {
+      border-color: #e91e63;
+      background: #fce4ec;
+    }
+    .class-name { font-weight: 800; font-size: 16px; color: #ad1457; }
+    .class-votes { font-size: 13px; color: #666; font-weight: 600; }
+    .btn-vote {
+      width: 100%;
+      background: #e91e63;
+      color: #fff;
+      border: none;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-vote:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1.5px dashed #f8bbd0;
+      margin: 18px 0;
+    }
+
+    /* Bảng xếp hạng */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .top-title { font-size: 18px; font-weight: 800; color: #d81b60; }
+    .btn-refresh {
+      background: #fff;
+      border: 1.5px solid #f48fb1;
+      color: #d81b60;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .rank-list { display: flex; flex-direction: column; gap: 8px; }
+    .rank-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #fff5f8;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .rank-item:nth-child(1) { background: linear-gradient(90deg, #fff3cd, #ffe8a1); color: #856404; }
+    .rank-item:nth-child(2) { background: #f1f3f5; color: #495057; }
+    .rank-item:nth-child(3) { background: #fbe9e7; color: #bf360c; }
+
+    /* Modal VIP Code */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 99;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .modal-title { font-size: 18px; font-weight: 800; color: #e91e63; margin-bottom: 12px; text-align: center; }
+    .modal-input, .modal-select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #f48fb1;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-cancel {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      background: #eee;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-submit-vip {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ff7a00, #ff0066);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="brand">K51<br>PTT</div>
+    <div class="nav-links">
+      <a href="#vote-section">Bình chọn</a>
+      <a href="#top-section">Bảng Top</a>
+    </div>
+    <button class="btn-vip-nav" onclick="openVipModal()">💎 Mua Vip</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container" id="vote-section">
+    <div class="card">
+      <h1 class="title">Vote cho khối K51 PTT</h1>
+      <p class="subtitle">Hãy chọn tập thể lớp bạn yêu thích nhất (Mỗi người chỉ được vote thường 1 lần duy nhất)</p>
+
+      <button class="btn-vip-main" onclick="openVipModal()">💎 Mua Vip (Nhập VIP Code cộng điểm)</button>
+
+      <div id="sync-status" class="sync-box">⏳ Đang đồng bộ dữ liệu toàn khối...</div>
+
+      <!-- Danh sách lớp -->
+      <div id="class-list" class="class-list"></div>
+
+      <hr class="divider" />
+
+      <!-- Bảng Xếp Hạng -->
+      <div id="top-section" class="top-header">
+        <div class="top-title">🏆 Bảng Xếp Hạng Top Lớp</div>
+        <button class="btn-refresh" onclick="loadData()">🔄 Cập nhật</button>
+      </div>
+      <div id="rank-list" class="rank-list"></div>
+    </div>
+  </div>
+
+  <!-- Popup Nhập VIP Code -->
+  <div id="vip-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-title">💎 Nhập VIP Code Cộng Điểm</div>
+      <select id="vip-class-select" class="modal-select"></select>
+      <input type="text" id="vip-code-input" class="modal-input" placeholder="Nhập mã VIP Code của bạn..." />
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeVipModal()">Đóng</button>
+        <button class="btn-submit-vip" onclick="redeemVipCode()">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Link Firebase Realtime Database mới của bạn
+    const DB_URL = "https://votenew-620ad-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    // Danh sách lớp mặc định (Bạn có thể sửa tên các lớp K51 PTT tại đây)
+    const DEFAULT_CLASSES = {
+      "11A1": 0, "11A2": 0, "11A3": 0, "11A4": 0,
+      "11A5": 0, "11A6": 0, "11A7": 0, "11A8": 0,
+      "11A9": 0, "11A10": 0, "11A11": 0, "11A12": 0
+    };
+
+    // Mã VIP mặc định để bạn test (có thể thêm/sửa trực tiếp trên Firebase mục /vipCodes)
+    const DEFAULT_VIP_CODES = {
+      "K51VIP10": { points: 10, used: false },
+      "K51VIP50": { points: 50, used: false },
+      "PTT100":   { points: 100, used: false }
+    };
+
+    let currentClasses = {};
+
+    // Mở & đóng popup VIP độc lập (không bao giờ bị liệt nút)
+    function openVipModal() {
+      const select = document.getElementById("vip-class-select");
+      const keys = Object.keys(currentClasses).length ? Object.keys(currentClasses) : Object.keys(DEFAULT_CLASSES);
+      select.innerHTML = keys.map(cls => `<option value="${cls}">Lớp ${cls}</option>`).join("");
+      document.getElementById("vip-modal").classList.add("active");
+    }
+
+    function closeVipModal() {
+      document.getElementById("vip-modal").classList.remove("active");
+    }
+
+    // Tải dữ liệu từ Firebase
+    async function loadData() {
+      const statusEl = document.getElementById("sync-status");
+      statusEl.innerHTML = "⏳ Đang đồng bộ dữ liệu toàn khối...";
+      statusEl.style.background = "#fff5f8";
+      statusEl.style.color = "#c2185b";
+
+      try {
+        const res = await fetch(`${DB_URL}/classes.json`);
+        if (!res.ok) throw new Error("Lỗi kết nối máy chủ (" + res.status + ")");
+        let data = await res.json();
+
+        // Nếu database mới đang trống (null), tự động khởi tạo danh sách lớp và mã VIP
+        if (!data) {
+          await fetch(`${DB_URL}/classes.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(DEFAULT_CLASSES)
+          });
+          await fetch(`${DB_URL}/vipCodes.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(DEFAULT_VIP_CODES)
+          });
+          data = { ...DEFAULT_CLASSES };
+        }
+
+        currentClasses = data;
+        renderUI();
+        statusEl.innerHTML = "✅ Đã đồng bộ dữ liệu toàn khối!";
+        statusEl.style.background = "#e8f5e9";
+        statusEl.style.color = "#2e7d32";
+      } catch (err) {
+        statusEl.innerHTML = "❌ Lỗi đồng bộ: " + err.message;
+        statusEl.style.background = "#ffebee";
+        statusEl.style.color = "#c62828";
+      }
+    }
+
+    // Hiển thị danh sách lớp và Bảng Xếp Hạng
+    function renderUI() {
+      const votedClass = localStorage.getItem("k51_voted_class");
+      const classListEl = document.getElementById("class-list");
+      const rankListEl = document.getElementById("rank-list");
+
+      const entries = Object.entries(currentClasses);
+
+      // Render thẻ bình chọn
+      classListEl.innerHTML = entries.map(([cls, score]) => {
+        const isVoted = votedClass === cls;
+        return `
+          <div class="class-item ${isVoted ? "voted" : ""}">
+            <div class="class-name">${cls}</div>
+            <div class="class-votes">${score} điểm</div>
+            <button class="btn-vote" ${votedClass ? "disabled" : ""} onclick="voteNormal('${cls}')">
+              ${isVoted ? "Đã vote ✓" : (votedClass ? "Đã khóa" : "Vote +1")}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      // Render Bảng xếp hạng (sắp xếp từ cao xuống thấp)
+      const sorted = [...entries].sort((a, b) => b[1] - a[1]);
+      rankListEl.innerHTML = sorted.map(([cls, score], index) => {
+        const medal = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `#${index + 1}`;
+        return `
+          <div class="rank-item">
+            <span>${medal} Lớp ${cls}</span>
+            <span>${score} điểm</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Vote thường (1 lần/thiết bị)
+    async function voteNormal(cls) {
+      if (localStorage.getItem("k51_voted_class")) {
+        alert("Bạn đã vote thường rồi!");
+        return;
+      }
+      try {
+        const res = await fetch(`${DB_URL}/classes/${cls}.json`);
+        const currentScore = (await res.json()) || 0;
+        const newScore = currentScore + 1;
+
+        await fetch(`${DB_URL}/classes/${cls}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newScore)
+        });
+
+        localStorage.setItem("k51_voted_class", cls);
+        alert(`🎉 Bạn đã bình chọn thành công cho lớp ${cls}!`);
+        loadData();
+      } catch (e) {
+        alert("Lỗi khi gửi vote: " + e.message);
+      }
+    }
+
+    // Nhập VIP Code cộng điểm
+    async function redeemVipCode() {
+      const cls = document.getElementById("vip-class-select").value;
+      const code = document.getElementById("vip-code-input").value.trim().toUpperCase();
+
+      if (!code) {
+        alert("Vui lòng nhập mã VIP Code!");
+        return;
+      }
+
+      try {
+        const codeRes = await fetch(`${DB_URL}/vipCodes/${code}.json`);
+        const codeData = await codeRes.json();
+
+        if (!codeData) {
+          alert("❌ Mã VIP không tồn tại!");
+          return;
+        }
+        if (codeData.used) {
+          alert("⚠️ Mã VIP này đã được sử dụng rồi!");
+          return;
+        }
+
+        // Lấy điểm hiện tại của lớp và cộng thêm
+        const classRes = await fetch(`${DB_URL}/classes/${cls}.json`);
+        const currentScore = (await classRes.json()) || 0;
+        const updatedScore = currentScore + Number(codeData.points || 0);
+
+        await fetch(`${DB_URL}/classes/${cls}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedScore)
+        });
+
+        // Đánh dấu mã VIP đã dùng
+        await fetch(`${DB_URL}/vipCodes/${code}/used.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(true)
+        });
+
+        document.getElementById("vip-code-input").value = "";
+        closeVipModal();
+        alert(`💎 Thành công! Đã cộng +${codeData.points} điểm VIP cho lớp ${cls}!`);
+        loadData();
+      } catch (e) {
+        alert("Lỗi xử lý VIP Code: " + e.message);
+      }
+    }
+
+    // Khởi chạy ngay khi tải trang
+    loadData();
+  </script>
+</body>
+</html>
